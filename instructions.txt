@@ -1,0 +1,48 @@
+# Project Instructions: Urethra Feature Extraction and Visualization
+This project implements a multi-scale Sato Tubeness Filter to enhance and visualize 
+urethral structures from TRUS (GIPL) images.
+
+## 1. Install Dependencies
+# Base requirements
+pip install numpy scipy matplotlib notebook
+
+# Additional required package 
+pip install simpleitk
+
+## 2. Project Structure
+Ensure the following files are in the same directory:
+- main.py                		# Entry point: runs ablation study and GUI
+- ProstateProject.py     	# Data processing and Sato Filter logic
+- UrethraVisualizer.py 	# Interactive Matplotlib GUI
+- utils.py               		# Metrics (CNR, BN, LCR) and 3D plotting functions
+- case001_trus/          	# Folder containing the .gipl data
+
+## 3. Execution
+To run the full pipeline, execute the main script:
+
+python main.py
+
+The program follows a three-stage workflow:
+
+### Stage 1: 2D Interactive Tool (GUI)
+- Navigation: Use the mouse wheel to scroll through slices in Axial, Coronal, or Sagittal views.
+- Synchronization: Click anywhere on the 2D slices to sync the crosshair and update the center point for the oblique reslice.
+- Feature Extraction: Click the "Extract Feature" button. The system will compute the Sato Tubeness map (alpha=1.0, scales=[0.5, 1.0]). 
+- Visualization: Once calculated, the feature map will overlay on the original grey-scale image. 
+- Reslicing: Use the "Slope" slider to adjust the angle of the Oblique Reslice plane in real-time.
+
+### Stage 2: Ablation Study (Automated)
+- Closing the 2D GUI window will automatically trigger the Ablation Study in the console.
+- The system will iterate through various scale configurations (Exp 1-9).
+- Metrics (CNR, Weber Contrast, Background Noise, and Local Connectedness Ratio) will be printed as a formatted table in the terminal.
+
+### Stage 3:Statistical Testing (Automated)
+-The result of Statistical Significance Testing will be demonstrated in the terminal
+
+### Stage 4: 3D Isotropic Visualization (Automated)
+- A final 3D volume rendering of the feature extraction result (alpha=1.0, scales=[0.5, 1.0]) will appear.
+- Optimization: Click the "Isolate Urethra" button to filter out noise and unrelated tissues, focusing the view on the peri-urethral region.
+
+## 5. Troubleshooting
+- Data Path: Ensure the 'case001_trus/' folder is in the same directory as the scripts.
+- Performance: Sato filter computation (especially in 3D) may take a few seconds depending on your CPU; please wait for the "Syncing Center" or "Extracting" messages in the console.
