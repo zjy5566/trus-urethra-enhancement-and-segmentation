@@ -1,4 +1,8 @@
-# Urethra Feature Extraction and Visualization
+# TRUS Urethra Enhancement and Segmentation
+
+The project enhances tube-like urethral candidates in TRUS volumes and derives
+a threshold-based candidate segmentation for quantitative analysis and 2D/3D
+visualization. It is not a trained or clinically validated segmentation model.
 
 This is a source-preserving, data-free staging copy of the original project in:
 
@@ -46,4 +50,3 @@ reviewed revision.
 - This code is for research/education and is not validated for clinical use.
 - Public release still requires resolution of the course-sharing and licensing
   conditions in `LICENSE_PENDING.md`.
-
