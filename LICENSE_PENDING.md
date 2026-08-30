@@ -13,7 +13,7 @@ reserved until the applicable course-sharing conditions have been confirmed
 and an explicit license has been selected.
 
 Rights and permissions for medical data and other third-party material must be
-confirmed separately. The documentation figure in `assets/` does not grant
-rights to the underlying medical volume and is not licensed as a reusable
+confirmed separately. The documentation images in `assets/` do not grant
+rights to the underlying medical volume and are not licensed as a reusable
 dataset. After the relevant reviews, replace this file with the approved
-license and state separately what, if anything, covers the figure.
+license and state separately what, if anything, covers those images.

@@ -9,15 +9,13 @@ output is a normalized feature-response map and a fixed-threshold candidate
 mask—not a trained model, a ground-truth urethra annotation, or a clinically
 validated segmentation.
 
-<a href="assets/coursework-report-results.png">
-  <img src="assets/coursework-report-results.png" alt="Original TRUS views, gradient and Hessian-response overlays, and thresholded 3D urethral candidate point clouds" width="100%">
+<a href="assets/mpr-feature-overlay.png">
+  <img src="assets/mpr-feature-overlay.png" alt="Interactive axial, coronal, sagittal, and oblique TRUS views with a multi-scale Hessian feature-response overlay" width="100%">
 </a>
 
-*Example output from one 3D TRUS volume. The top row shows the original views;
-the following rows show the gradient baseline, a single-scale Hessian response,
-and a multi-scale response. The plots on the right show candidate voxels above
-`0.4` inside the red case-specific ROI. Click the image for the full-resolution
-version.*
+*The interactive MPR viewer after feature extraction. The colour overlay shows
+the continuous multi-scale Hessian response on the axial, coronal, sagittal,
+and oblique views. Click the image for the full-resolution screenshot.*
 
 ## The idea
 
@@ -87,36 +85,6 @@ scale normalization. It is therefore more precise to call it a
 **Sato-inspired Hessian response** than an exact reproduction of a standard
 library's Sato filter.
 
-## What the example shows
-
-| View | What to look for |
-| --- | --- |
-| Original TRUS | The candidate structure is faint relative to speckle and surrounding tissue |
-| Gradient baseline | Tissue boundaries are visible, but the response is edge-heavy and sensitive to background texture |
-| Single-scale response | The selected physical scale produces a smoother, more connected tube-like response |
-| Multi-scale response | Features that persist across scales remain visible, with a trade-off between local contrast and background response |
-| Thresholded 3D view | Candidate distribution and continuity can be inspected inside the fixed red ROI |
-
-The enhancement map makes tube-like candidates easier to follow across
-coronal, sagittal, and oblique views. Thresholding then turns the continuous
-response into a 3D candidate set for connectivity and ROI inspection. This is
-a visual demonstration on one volume, not a segmentation benchmark.
-
-## Interactive views
-
-The Matplotlib interface provides:
-
-- synchronized axial, coronal, and sagittal views;
-- click-to-recenter navigation;
-- mouse-wheel slice browsing;
-- an adjustable oblique reslice plane;
-- a semi-transparent feature-response overlay; and
-- a 3D thresholded point cloud that can switch between all candidates and the
-  fixed urethral ROI.
-
-The viewer's **Extract Feature** button uses `alpha = 0.25` and scales
-`[0.5, 1.0] mm`.
-
 ## Quick start
 
 ```bash
@@ -173,6 +141,68 @@ parameter sweep, prints ROI measurements, and opens the 3D candidate view. The
 workflow displays results interactively; it does not automatically save masks,
 figures, tables, or models.
 
+## Using the application
+
+### 1. Navigate the 2D MPR viewer
+
+Running `main.py` first opens a four-panel MPR interface. The screenshot below
+was captured after moving the **Slope** slider; at startup, the oblique panel is
+blank until an orthogonal view is clicked or the slider is moved.
+
+<a href="assets/mpr-viewer-navigation.png">
+  <img src="assets/mpr-viewer-navigation.png" alt="Interactive MPR viewer with axial, coronal, sagittal, and oblique TRUS views, a Slope slider, and an Extract Feature button" width="100%">
+</a>
+
+- **Mouse wheel:** move through slices when the pointer is over the axial,
+  coronal, or sagittal panel.
+- **Click an orthogonal view:** choose a new 3D centre. The three orthogonal
+  slices and the oblique reslice are updated around that location.
+- **Slope slider:** rotate the oblique reslice plane from `-1.5` to `1.5`. The
+  red line in the sagittal view shows the current plane orientation; it is not
+  a urethra annotation.
+- **Oblique panel:** displays the resampled plane; clicks inside this fourth
+  panel are intentionally ignored.
+
+This lets you move to the expected urethral region and inspect it from a plane
+that is not limited to the three standard anatomical axes.
+
+### 2. Extract and overlay tube-like features
+
+Press **Extract Feature** to compute the multi-scale response using
+`alpha = 0.25` and scales `[0.5, 1.0] mm`. The following screenshot shows one
+interface state after the overlay has been enabled (its slope differs from the
+navigation screenshot above):
+
+<a href="assets/mpr-feature-overlay.png">
+  <img src="assets/mpr-feature-overlay.png" alt="MPR viewer after feature extraction with coloured response overlays on all four TRUS views" width="100%">
+</a>
+
+The continuous response is drawn as a semi-transparent colour overlay on all
+four views. Stronger responses appear toward the warmer end of the colour map.
+Clicking an orthogonal panel recentres the slices and their overlays; moving the
+**Slope** slider recomputes the oblique plane and its overlay.
+
+### 3. Inspect the thresholded candidates in 3D
+
+Close the MPR window to continue. `main.py` then runs the bundled parameter
+sweep and ROI measurements before opening the 3D view. The displayed points are
+the normalized multi-scale response above `0.4`, resampled to isotropic spacing
+and randomly downsampled when necessary for interactive display.
+
+The 3D window is generated from the automated `MultiScale_0.5_1` result, for
+which the current script uses `alpha = 1.0`. The centre and slope selected in
+the 2D viewer do not change the fixed 3D ROI.
+
+| All thresholded candidates | Candidates inside the fixed ROI |
+| :---: | :---: |
+| [![Full 3D candidate point cloud with a red ROI box](assets/3d-candidates-full-volume.png)](assets/3d-candidates-full-volume.png) | [![3D candidate points isolated inside the red ROI box](assets/3d-candidates-isolated-roi.png)](assets/3d-candidates-isolated-roi.png) |
+| **Isolate Urethra** shows only points inside the red box. | **Show All Tissue** restores the full candidate view. |
+
+The red box is the retained case-specific region
+`X = 42–50 mm`, `Y = 40–50 mm`, `Z = 20–50 mm`. The button filters the point
+cloud by this ROI; it does not automatically identify or validate an anatomical
+urethra segmentation.
+
 ## Code map
 
 | Path | Purpose |
@@ -182,6 +212,7 @@ figures, tables, or models.
 | `utils.py` | ROI measurements, connectivity analysis, normalization, and 3D visualization |
 | `main.py` | Example workflow, parameter sweep, console output, and 3D launch |
 | `instructions.txt` | Original usage notes retained from the submitted project |
+| `assets/` | MPR/3D software screenshots and the archived parameter-comparison montage |
 | `SOURCE_CHECKSUMS.sha256` | Integrity record for the current runnable source files |
 | `ORIGINAL_SOURCE_CHECKSUMS.sha256` | Hashes of the five unmodified submitted source files |
 
@@ -214,9 +245,9 @@ The retained source still contains a few historical configuration differences:
 - the accompanying method description used a negative Hessian-eigenvalue
   convention, while the retained implementation selects the positive branch.
 
-The example image should therefore be treated as a visual demonstration of the
-approach, not as proof that the current script exactly regenerates every number
-shown in the montage.
+The archived parameter-comparison montage in `assets/` should therefore be
+treated as a visual demonstration of the approach, not as proof that the
+current script exactly regenerates every number shown in it.
 
 Verify the current runnable files with:
 
@@ -233,8 +264,9 @@ identical.
 ## Data and license
 
 The raw volume, full coursework report, assessment material, and submission
-archive are excluded. The displayed montage is retained only to demonstrate
-the method's output and is not a reusable medical dataset.
+archive are excluded. The software screenshots and archived montage are
+retained only to demonstrate the method and its output; they are not a reusable
+medical dataset.
 
 No open-source license is currently granted. See [`NOTICE.md`](NOTICE.md) and
 [`LICENSE_PENDING.md`](LICENSE_PENDING.md) before reuse.

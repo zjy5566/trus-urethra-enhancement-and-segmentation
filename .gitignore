@@ -42,4 +42,4 @@ results/
 
 # Curated README documentation asset
 !assets/
-!assets/coursework-report-results.png
+!assets/*.png

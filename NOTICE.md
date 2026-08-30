@@ -17,10 +17,22 @@ reliable display; the scientific content, labels, values, and medical-image
 pixels were not otherwise altered. The figure contains no visible name,
 student identifier, patient identifier, or case identifier.
 
-The figure is included as documentation of the author's single-volume
-coursework result. It is not a reusable medical dataset, and its inclusion does
-not grant rights to the underlying course-provided TRUS volume. The source
-volume's redistribution terms have not been independently verified.
+The following images are screenshots captured from the author's software while
+processing the same demonstration volume:
+
+- `assets/mpr-viewer-navigation.png`
+- `assets/mpr-feature-overlay.png`
+- `assets/3d-candidates-full-volume.png`
+- `assets/3d-candidates-isolated-roi.png`
+
+The two MPR screenshots were proportionally resized for README delivery. The
+screenshots contain no visible name, student identifier, patient identifier, or
+case identifier.
+
+These images are included only to document the software and its single-volume
+output. They are not a reusable medical dataset, and their inclusion does not
+grant rights to the underlying course-provided TRUS volume. The source volume's
+redistribution terms have not been independently verified.
 
 ## Authorship statement
 
@@ -41,5 +53,5 @@ NumPy, SciPy, Matplotlib, and SimpleITK are external dependencies and are not
 vendored here. Each remains governed by its own license.
 
 No open-source license is currently granted. Course-publication conditions and
-the rights governing the excluded raw data and included report figure still
-require confirmation; see `LICENSE_PENDING.md`.
+the rights governing the excluded raw data and included documentation images
+still require confirmation; see `LICENSE_PENDING.md`.
