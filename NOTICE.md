@@ -1,8 +1,15 @@
 # Provenance and exclusions
 
-The retained Python source and `instructions.txt` were copied unchanged from
-the user's specified submitted-project folder. No course prompt, full report,
-raw medical volume, submission archive, cache, or AppleDouble file is included.
+The Python source and `instructions.txt` originated in the user's specified
+submitted-project folder. No course prompt, full report, raw medical volume,
+submission archive, cache, or AppleDouble file is included.
+
+The current `main.py` contains one post-submission portability change: the GIPL
+input is resolved relative to the script on Windows, macOS, and Linux, and a
+missing input now raises `FileNotFoundError` instead of exiting silently. This
+change does not alter the image-processing algorithm, parameters, or analysis.
+The original and current source hashes are recorded separately in
+`ORIGINAL_SOURCE_CHECKSUMS.sha256` and `SOURCE_CHECKSUMS.sha256`.
 
 `assets/coursework-report-results.png` is the author's Figure 1 from the
 coursework report. Its transparent background was composited onto white for

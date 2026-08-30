@@ -120,10 +120,18 @@ def perform_statistical_test_roi(ablation_data, project, roi_box):
     print("="*60 + "\n")
 
 if __name__ == "__main__":
-    # Define file path
-    FILE = r".\case001_trus\case001_trus.gipl"
-    
-    if os.path.exists(FILE):
+    # Resolve the input relative to this script so execution is independent of
+    # the current working directory and works on Windows, macOS, and Linux.
+    project_dir = os.path.dirname(os.path.abspath(__file__))
+    FILE = os.path.join(project_dir, "case001_trus", "case001_trus.gipl")
+
+    if not os.path.exists(FILE):
+        raise FileNotFoundError(
+            f"Input volume not found: {FILE}\n"
+            "Place an authorized GIPL volume at "
+            "'case001_trus/case001_trus.gipl'."
+        )
+    else:
         proj = ProstateProject(FILE)
 
         # 1. Start 2D Interactive Tool
@@ -155,4 +163,4 @@ if __name__ == "__main__":
 
 
 
-        
+

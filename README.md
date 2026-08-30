@@ -147,17 +147,17 @@ trus-urethra-enhancement-and-segmentation/
 └── ...
 ```
 
-`main.py` retains the original Windows-style path:
+`main.py` resolves the input relative to its own location:
 
 ```python
-FILE = r".\case001_trus\case001_trus.gipl"
+project_dir = os.path.dirname(os.path.abspath(__file__))
+FILE = os.path.join(project_dir, "case001_trus", "case001_trus.gipl")
 ```
 
-For macOS or Linux, change it in your local working copy to:
-
-```python
-FILE = os.path.join("case001_trus", "case001_trus.gipl")
-```
+No path edit is required on Windows, macOS, or Linux, and launching the script
+from a different working directory does not change which file is loaded. If the
+volume is missing, the program now reports the full expected path instead of
+exiting silently.
 
 The raw TRUS volume is not distributed with this repository. Use only data you
 are authorized to process.
@@ -182,7 +182,8 @@ figures, tables, or models.
 | `utils.py` | ROI measurements, connectivity analysis, normalization, and 3D visualization |
 | `main.py` | Example workflow, parameter sweep, console output, and 3D launch |
 | `instructions.txt` | Original usage notes retained from the submitted project |
-| `SOURCE_CHECKSUMS.sha256` | Integrity record for the five original source files |
+| `SOURCE_CHECKSUMS.sha256` | Integrity record for the current runnable source files |
+| `ORIGINAL_SOURCE_CHECKSUMS.sha256` | Hashes of the five unmodified submitted source files |
 
 ## Scope and limitations
 
@@ -200,8 +201,12 @@ figures, tables, or models.
 <details>
 <summary>Preserved-source and reproduction notes</summary>
 
-The original Python files and `instructions.txt` remain byte-for-byte intact.
-That preserves a few historical configuration differences:
+The processing implementation and `instructions.txt` are retained from the
+submitted project. `main.py` has one documented portability change: its input
+path is now resolved relative to the script and a missing file raises a clear
+error. The algorithm, parameters, workflow, and outputs were not changed.
+
+The retained source still contains a few historical configuration differences:
 
 - the MPR button uses `alpha = 0.25`, while `instructions.txt` says `1.0`;
 - the automated multi-scale entries in `main.py` use `alpha = 1.0`, while the
@@ -213,11 +218,15 @@ The example image should therefore be treated as a visual demonstration of the
 approach, not as proof that the current script exactly regenerates every number
 shown in the montage.
 
-Verify the preserved files with:
+Verify the current runnable files with:
 
 ```bash
 shasum -a 256 -c SOURCE_CHECKSUMS.sha256
 ```
+
+`ORIGINAL_SOURCE_CHECKSUMS.sha256` preserves the hashes from before the path
+fix. The `main.py` entry is expected to differ; the other four entries remain
+identical.
 
 </details>
 
