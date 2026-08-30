@@ -40,3 +40,6 @@ results/
 *.tif
 *.tiff
 
+# Curated README documentation asset
+!assets/
+!assets/coursework-report-results.png

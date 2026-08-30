@@ -1,8 +1,19 @@
 # Provenance and exclusions
 
 The retained Python source and `instructions.txt` were copied unchanged from
-the user's specified submitted-project folder. No course prompt, report,
-medical image, result figure, archive, cache, or AppleDouble file is included.
+the user's specified submitted-project folder. No course prompt, full report,
+raw medical volume, submission archive, cache, or AppleDouble file is included.
+
+`assets/coursework-report-results.png` is the author's Figure 1 from the
+coursework report. Its transparent background was composited onto white for
+reliable display; the scientific content, labels, values, and medical-image
+pixels were not otherwise altered. The figure contains no visible name,
+student identifier, patient identifier, or case identifier.
+
+The figure is included as documentation of the author's single-volume
+coursework result. It is not a reusable medical dataset, and its inclusion does
+not grant rights to the underlying course-provided TRUS volume. The source
+volume's redistribution terms have not been independently verified.
 
 ## Authorship statement
 
@@ -23,5 +34,5 @@ NumPy, SciPy, Matplotlib, and SimpleITK are external dependencies and are not
 vendored here. Each remains governed by its own license.
 
 No open-source license is currently granted. Course-publication conditions and
-the rights governing the excluded data still require confirmation; see
-`LICENSE_PENDING.md`.
+the rights governing the excluded raw data and included report figure still
+require confirmation; see `LICENSE_PENDING.md`.
