@@ -52,6 +52,19 @@ Google Gemini 2.0 Flash. That disclosure has not been edited.
 NumPy, SciPy, Matplotlib, and SimpleITK are external dependencies and are not
 vendored here. Each remains governed by its own license.
 
-No open-source license is currently granted. Course-publication conditions and
-the rights governing the excluded raw data and included documentation images
-still require confirmation; see `LICENSE_PENDING.md`.
+## License scope
+
+The MIT License in `LICENSE` applies only to the following independently
+authored Python source files:
+
+- `ProstateProject.py`
+- `UrethraVisualizer.py`
+- `main.py`
+- `utils.py`
+
+It does not apply to the original GIPL volume, medical-image pixels, screenshots
+or the report montage in `assets/`, coursework or assessment materials,
+third-party dependencies, or any other externally owned material. The images
+in `assets/` are provided for project documentation only and are not licensed
+for reuse or redistribution. Their inclusion does not grant rights to the
+underlying course-provided TRUS volume.

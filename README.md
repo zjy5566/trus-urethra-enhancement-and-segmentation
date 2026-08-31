@@ -268,8 +268,11 @@ archive are excluded. The software screenshots and archived montage are
 retained only to demonstrate the method and its output; they are not a reusable
 medical dataset.
 
-No open-source license is currently granted. See [`NOTICE.md`](NOTICE.md) and
-[`LICENSE_PENDING.md`](LICENSE_PENDING.md) before reuse.
+The independently authored Python source files are available under the
+[`MIT License`](LICENSE). The MIT License applies to the source code only; it
+does **not** cover the original GIPL volume, medical-image pixels or screenshots
+in `assets/`, coursework materials, or third-party dependencies. See
+[`NOTICE.md`](NOTICE.md) for provenance and the complete list of exclusions.
 
 ## Background
 
