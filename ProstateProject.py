@@ -28,8 +28,29 @@ class ProstateProject:
         self.image = sitk.GetArrayFromImage(image_itk).astype(np.float32)
         
         # Adjust spacing for array consistency
-        self.spacing = np.array(image_itk.GetSpacing())[::-1] 
+        self.spacing = np.array(image_itk.GetSpacing())[::-1]
         print(f"Loaded. Size: {self.image.shape}, Spacing(Z,Y,X): {self.spacing}")
+
+    @classmethod
+    def from_array(cls, image, spacing=(1.0, 1.0, 1.0)):
+        """Build a processor from an in-memory ``(Z, Y, X)`` volume.
+
+        This constructor is intended for synthetic demonstrations and tests. It
+        deliberately bypasses file I/O while applying the same validation and
+        array conventions as :meth:`__init__`.
+        """
+        image = np.asarray(image, dtype=np.float32)
+        spacing = np.asarray(spacing, dtype=float)
+
+        if image.ndim != 3:
+            raise ValueError("image must be a three-dimensional (Z, Y, X) array")
+        if spacing.shape != (3,) or not np.all(np.isfinite(spacing)) or np.any(spacing <= 0):
+            raise ValueError("spacing must contain three positive finite values in (Z, Y, X) order")
+
+        instance = cls.__new__(cls)
+        instance.image = image
+        instance.spacing = spacing
+        return instance
 
     def reslice_image(self, volume, center, normal, scale=1.0):
         """
@@ -109,17 +130,18 @@ class ProstateProject:
             magnitude /= np.max(magnitude)
         return magnitude
 
-    def compute_3d_sato_at_scale(self, volume, sigma_mm, alpha=0.5, multi_scale=[]):
+    def compute_3d_sato_at_scale(self, volume, sigma_mm, alpha=0.5, multi_scale=None):
         """
-        Implements the Sato Tubeness Filter for line-like structure enhancement.
+        Implements the project's Sato-inspired response for tube-like features.
         
         Algorithm Logic:
         1. Hessian Matrix: Computes second-order derivatives to capture local curvature.
-        2. Eigenvalue Analysis: Extracts eigenvalues (λ1, λ2, λ3) where |λ1| < |λ2| < |λ3|. 
-           For tubular structures (like the urethra), λ2 and λ3 should be large and negative 
-           (for bright tubes).
-        3. Sato Response: Uses a ratio-based approach (λ2/λ3) weighted by λ3 to 
-           suppress plate-like and blob-like structures.
+        2. Eigenvalue Analysis: Extracts eigenvalues (λ1, λ2, λ3) where
+           |λ1| < |λ2| < |λ3|.
+        3. Retained Response: Uses the positive λ2/λ3 branch for dark,
+           valley-like tubes, with λ3 magnitude and sigma-squared scale
+           normalization. This is a custom Sato-inspired formulation rather
+           than an exact reproduction of a library Sato filter.
         4. Multi-scale Fusion: Uses Geometric Mean fusion to combine different 
            receptive fields, effectively suppressing background noise that 
            does not persist across scales.
@@ -154,6 +176,8 @@ class ProstateProject:
             return resp * (s_mm**2) # Scale normalization
 
         if multi_scale:
+            if any(scale <= 0 for scale in multi_scale):
+                raise ValueError("multi_scale values must be positive")
             print(f"Executing Multi-scale Fusion for: {multi_scale} mm")
             combined_response = np.ones_like(volume)
             for s in multi_scale:
@@ -161,6 +185,8 @@ class ProstateProject:
             # Geometric mean fusion
             final_response = np.power(combined_response, 1.0/len(multi_scale))
         else:
+            if sigma_mm <= 0:
+                raise ValueError("sigma_mm must be positive")
             final_response = _single_scale_sato(volume, sigma_mm)
 
         if np.max(final_response) > 0:

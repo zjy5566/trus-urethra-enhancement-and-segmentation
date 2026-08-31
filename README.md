@@ -1,5 +1,8 @@
 # TRUS Urethra Enhancement and Segmentation
 
+[![CI](https://github.com/zjy5566/trus-urethra-enhancement-and-segmentation/actions/workflows/ci.yml/badge.svg)](https://github.com/zjy5566/trus-urethra-enhancement-and-segmentation/actions/workflows/ci.yml)
+[![License: MIT (code)](https://img.shields.io/badge/code%20license-MIT-blue.svg)](LICENSE)
+
 A compact 3D image-processing workflow for highlighting tube-like urethral
 candidates in transrectal ultrasound (TRUS), inspecting them in multiplanar
 views, and selecting candidate voxels for 3D visualization.
@@ -87,6 +90,9 @@ library's Sato filter.
 
 ## Quick start
 
+Python 3.10–3.12 is tested in CI. Runtime dependency ranges are recorded in
+`requirements.txt`; exact versions may vary within those compatible ranges.
+
 ```bash
 git clone https://github.com/zjy5566/trus-urethra-enhancement-and-segmentation.git
 cd trus-urethra-enhancement-and-segmentation
@@ -105,7 +111,7 @@ On Windows, activate the environment with:
 
 ### Add an authorized volume
 
-The original entry point expects:
+With no positional argument, the entry point expects:
 
 ```text
 trus-urethra-enhancement-and-segmentation/
@@ -115,17 +121,16 @@ trus-urethra-enhancement-and-segmentation/
 └── ...
 ```
 
-`main.py` resolves the input relative to its own location:
+Alternatively, pass any authorized SimpleITK-readable GIPL or NIfTI volume as
+the positional argument. No source-code path edit is needed:
 
-```python
-project_dir = os.path.dirname(os.path.abspath(__file__))
-FILE = os.path.join(project_dir, "case001_trus", "case001_trus.gipl")
+```bash
+python main.py /absolute/or/relative/path/to/volume.gipl
 ```
 
-No path edit is required on Windows, macOS, or Linux, and launching the script
-from a different working directory does not change which file is loaded. If the
-volume is missing, the program now reports the full expected path instead of
-exiting silently.
+Launching the script from a different working directory does not change the
+default path. If the volume is missing, the program reports the expected path,
+the explicit-input syntax, and the synthetic-demo option.
 
 The raw TRUS volume is not distributed with this repository. Use only data you
 are authorized to process.
@@ -140,6 +145,26 @@ The 2D viewer opens first. After it is closed, the script runs the bundled
 parameter sweep, prints ROI measurements, and opens the 3D candidate view. The
 workflow displays results interactively; it does not automatically save masks,
 figures, tables, or models.
+
+### Run without medical data
+
+The repository includes a deterministic phantom containing a dark curved tube
+in synthetic texture. It exercises the real smoothing, Hessian, eigenvalue,
+multi-scale fusion, normalization, and connectivity code without downloading
+or reconstructing a patient image:
+
+```bash
+python main.py --demo
+```
+
+For a headless smoke test, including CI and remote machines, run:
+
+```bash
+python main.py --demo --no-gui
+```
+
+The phantom is a software test fixture, not an anatomical model and not
+evidence of clinical segmentation accuracy.
 
 ## Using the application
 
@@ -211,6 +236,10 @@ urethra segmentation.
 | `UrethraVisualizer.py` | Four-view MPR interface and response overlay |
 | `utils.py` | ROI measurements, connectivity analysis, normalization, and 3D visualization |
 | `main.py` | Example workflow, parameter sweep, console output, and 3D launch |
+| `tests/` | Data-free metric, robustness, and synthetic-processing tests |
+| `.github/workflows/ci.yml` | Tests on Python 3.10, 3.11, and 3.12 |
+| `CONTRIBUTING.md` | Development and pull-request guidance |
+| `CITATION.cff` | Repository citation metadata |
 | `instructions.txt` | Original usage notes retained from the submitted project |
 | `assets/` | MPR/3D software screenshots and the archived parameter-comparison montage |
 | `SOURCE_CHECKSUMS.sha256` | Integrity record for the current runnable source files |
@@ -227,15 +256,23 @@ urethra segmentation.
 - The 3D output is a randomly subsampled point cloud, not surface or volume
   rendering.
 - The Hessian decomposition can be CPU- and memory-intensive and requires a
-  graphical desktop environment.
+  graphical desktop environment for the interactive views. The synthetic
+  `--no-gui` path works in headless environments.
+- The quantitative ROI is a retained case-specific prior and is not inferred
+  from a new input volume.
+- Current ROI metrics exclude target pixels from the local background sample.
+  The paired BN comparison uses a two-sided test and reports improvement only
+  when the significant mean change is a reduction.
 
 <details>
 <summary>Preserved-source and reproduction notes</summary>
 
-The processing implementation and `instructions.txt` are retained from the
-submitted project. `main.py` has one documented portability change: its input
-path is now resolved relative to the script and a missing file raises a clear
-error. The algorithm, parameters, workflow, and outputs were not changed.
+The project started from the submitted source preserved by
+`ORIGINAL_SOURCE_CHECKSUMS.sha256`. Subsequent repository maintenance added a
+portable CLI, a synthetic demo, tests, input validation, safe empty-point-cloud
+handling, and corrected ROI/statistical bookkeeping. The core smoothing,
+Hessian construction, eigenvalue response, scale normalization, and
+geometric-mean fusion formula remain unchanged.
 
 The retained source still contains a few historical configuration differences:
 
@@ -255,24 +292,51 @@ Verify the current runnable files with:
 shasum -a 256 -c SOURCE_CHECKSUMS.sha256
 ```
 
-`ORIGINAL_SOURCE_CHECKSUMS.sha256` preserves the hashes from before the path
-fix. The `main.py` entry is expected to differ; the other four entries remain
-identical.
+`ORIGINAL_SOURCE_CHECKSUMS.sha256` is the immutable record of the five submitted
+source files. `SOURCE_CHECKSUMS.sha256` records the current maintained source
+and test files, so modified files are expected to differ from the original
+record.
 
 </details>
 
 ## Data and license
 
 The raw volume, full coursework report, assessment material, and submission
-archive are excluded. The software screenshots and archived montage are
-retained only to demonstrate the method and its output; they are not a reusable
-medical dataset.
+archive are excluded. The demonstration volume was verified byte-for-byte
+against `case001_trus.gipl` contained in
+[`cw/data/case001_trus.zip`](https://github.com/YipengHu/MPHY0030/blob/4f4c4521cf84250c5e503f7d45f8cd1ac663b08a/cw/data/case001_trus.zip)
+from the public UCL MPHY0030 module repository at commit `4f4c452`. The
+extracted GIPL file has SHA-256
+`3974bcebc1f076b9c07b49ce9ecbeda3bd0e09fb4d6417603aeb83a92b7594df`.
+
+The upstream repository does not currently declare a license, so public access
+is not treated as permission to redistribute the volume. The raw GIPL remains
+excluded from this repository. The software screenshots and archived montage
+are retained as project documentation; they are not a reusable medical
+dataset.
 
 The independently authored Python source files are available under the
 [`MIT License`](LICENSE). The MIT License applies to the source code only; it
 does **not** cover the original GIPL volume, medical-image pixels or screenshots
 in `assets/`, coursework materials, or third-party dependencies. See
 [`NOTICE.md`](NOTICE.md) for provenance and the complete list of exclusions.
+
+The images are intentionally published as project documentation, but their
+presence does not place the underlying medical pixels under MIT. Any reuse must
+follow the applicable terms of the upstream source.
+
+## Testing and contributing
+
+Install the development dependencies and run the data-free test suite:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Bug reports and focused pull requests are welcome. See
+[`CONTRIBUTING.md`](CONTRIBUTING.md). This is a research prototype and must not
+be used for clinical diagnosis, treatment planning, or patient care.
 
 ## Background
 

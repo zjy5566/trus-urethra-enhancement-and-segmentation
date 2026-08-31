@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.coverage
 .venv/
 venv/
 .DS_Store
@@ -14,6 +15,7 @@ data/
 outputs/
 results/
 *.gipl
+*.gipl.gz
 *.nii
 *.nii.gz
 *.nrrd
@@ -42,4 +44,8 @@ results/
 
 # Curated README documentation asset
 !assets/
-!assets/*.png
+!assets/3d-candidates-full-volume.png
+!assets/3d-candidates-isolated-roi.png
+!assets/coursework-report-results.png
+!assets/mpr-feature-overlay.png
+!assets/mpr-viewer-navigation.png

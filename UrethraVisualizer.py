@@ -26,8 +26,11 @@ class UrethraVisualizer_2D:
         self.shape = processor_instance.image.shape
         self.feature_map = None
         self.show_feature = False
-        self.indices = np.array([15, 235, 234])  # Current slice indices (Z, Y, X)
-        self.center_point = np.array([19, 236, 234]) # Geometric center for reslicing
+        preferred_indices = np.array([15, 235, 234])
+        preferred_center = np.array([19, 236, 234])
+        upper_bounds = np.asarray(self.shape) - 1
+        self.indices = np.clip(preferred_indices, 0, upper_bounds)
+        self.center_point = np.clip(preferred_center, 0, upper_bounds)
         self.slope = 0.0
         self.normal_vector = np.array([-0.79903692,  0.60128196,  0.]) # Initial normal
         
@@ -135,6 +138,8 @@ class UrethraVisualizer_2D:
         if event.inaxes is None or event.inaxes == self.axs[1, 1]:
             return
 
+        if event.xdata is None or event.ydata is None:
+            return
         ix, iy = int(event.xdata), int(event.ydata)
         
         # Logic: Map 2D click coordinates back to 3D volume indices
@@ -153,6 +158,7 @@ class UrethraVisualizer_2D:
             self.center_point[0] = iy 
             self.center_point[2] = self.indices[2]
 
+        self.center_point = np.clip(self.center_point, 0, np.asarray(self.shape) - 1)
         self.indices = self.center_point.copy()
         print(f"Syncing Center to: Z={self.indices[0]}, Y={self.indices[1]}, X={self.indices[2]}")
         self._update_display()

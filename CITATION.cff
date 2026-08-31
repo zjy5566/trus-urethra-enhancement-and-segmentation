@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this repository. MIT covers the software code only; see NOTICE.md for excluded data-derived assets."
+title: "TRUS Urethra Enhancement and Segmentation"
+type: software
+authors:
+  - name: "zjy5566"
+repository-code: "https://github.com/zjy5566/trus-urethra-enhancement-and-segmentation"
+license: MIT
+keywords:
+  - transrectal ultrasound
+  - urethra
+  - Hessian filtering
+  - medical image visualization

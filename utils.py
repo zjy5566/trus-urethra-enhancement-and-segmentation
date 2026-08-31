@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.ndimage import label, zoom
+from scipy import stats
 from matplotlib.widgets import Button
 
 def calculate_slice_metric_roi(slice_2d, target_roi_box, bg_padding=15):
@@ -30,7 +31,16 @@ def calculate_slice_metric_roi(slice_2d, target_roi_box, bg_padding=15):
     # We expand the target box to capture the surrounding anatomy
     by1, by2 = max(0, y1_t - bg_padding), min(h, y2_t + bg_padding)
     bx1, bx2 = max(0, x1_t - bg_padding), min(w, x2_t + bg_padding)
-    background_roi = slice_2d[by1:by2, bx1:bx2]
+    background_window = slice_2d[by1:by2, bx1:bx2]
+
+    # Remove the target pixels from the surrounding window. Including them in
+    # both groups biases the background mean and variance toward the target.
+    background_mask = np.ones(background_window.shape, dtype=bool)
+    background_mask[
+        y1_t - by1:y2_t - by1,
+        x1_t - bx1:x2_t - bx1,
+    ] = False
+    background_roi = background_window[background_mask]
     
     # 3. Safety Check: Avoid calculation on empty/zero data
     if target_roi.size == 0 or background_roi.size == 0 or np.max(slice_2d) == 0:
@@ -48,6 +58,59 @@ def calculate_slice_metric_roi(slice_2d, target_roi_box, bg_padding=15):
     bn = std_b / (mu_b + 1e-6)
 
     return cnr, bn
+
+
+def paired_ttest_direction(candidate, baseline, *, lower_is_better, alpha=0.05):
+    """Run a paired two-sided t-test and interpret the observed direction.
+
+    A small two-sided p-value establishes a difference, not an improvement by
+    itself. This helper reports improvement only when the mean paired change is
+    in the direction specified by ``lower_is_better``.
+    """
+    candidate = np.asarray(candidate, dtype=float)
+    baseline = np.asarray(baseline, dtype=float)
+
+    if candidate.shape != baseline.shape:
+        raise ValueError("candidate and baseline must have matching shapes")
+
+    valid = np.isfinite(candidate) & np.isfinite(baseline)
+    candidate = candidate[valid]
+    baseline = baseline[valid]
+    if candidate.size < 2:
+        raise ValueError("at least two finite paired observations are required")
+
+    differences = candidate - baseline
+    mean_change = float(np.mean(differences))
+
+    # scipy reports an undefined statistic when every paired difference is
+    # exactly zero. Treat that deterministic case as no difference.
+    if np.all(differences == 0):
+        t_stat, p_value = 0.0, 1.0
+    else:
+        t_stat, p_value = stats.ttest_rel(candidate, baseline)
+        t_stat, p_value = float(t_stat), float(p_value)
+
+    significant = bool(np.isfinite(p_value) and p_value < alpha)
+    better_direction = mean_change < 0 if lower_is_better else mean_change > 0
+    worse_direction = mean_change > 0 if lower_is_better else mean_change < 0
+
+    if significant and better_direction:
+        interpretation = "improvement"
+    elif significant and worse_direction:
+        interpretation = "worsening"
+    else:
+        interpretation = "no_significant_difference"
+
+    return {
+        "t_statistic": t_stat,
+        "p_value": p_value,
+        "mean_change": mean_change,
+        "n_pairs": int(candidate.size),
+        "significant": significant,
+        "interpretation": interpretation,
+    }
+
+
 def calculate_connectivity_metrics(feature_volume, spacing, threshold=0.4):
     """
     Evaluates the structural integrity of the enhanced vessel/urethra through 
@@ -138,11 +201,33 @@ def calculate_urethra_3d_metrics(feature_volume, spacing):
     bg_z_start, bg_z_end = max(0, z_start - pad), min(feature_volume.shape[0], z_end + pad)
     full_window = feature_volume[bg_z_start:bg_z_end, bg_y_start:bg_y_end, bg_x_start:bg_x_end]
     
+    if target_data.size == 0 or full_window.size <= target_data.size:
+        return {
+            "Target_Data": target_data,
+            "Target_Pixels": target_data.size,
+            "CNR": np.nan,
+            "Contrast": np.nan,
+            "Background_Noise": np.nan,
+            "Y_Slice_Range": (y_start, y_end),
+            "X_Slice_Range": (x_start, x_end),
+        }
+
     # 3. Statistical Calculation
     mu_t = np.mean(target_data) # Mean Target Intensity
-    # Mean Background Intensity (Signal outside Target but inside Window)
-    mu_b = (np.sum(full_window) - np.sum(target_data)) / (full_window.size - target_data.size + 1e-6)
-    std_b = np.std(full_window) # Background Standard Deviation
+
+    # Explicitly exclude the target box from the local background samples.
+    background_mask = np.ones(full_window.shape, dtype=bool)
+    background_mask[
+        z_start - bg_z_start:z_end - bg_z_start,
+        y_start - bg_y_start:y_end - bg_y_start,
+        x_start - bg_x_start:x_end - bg_x_start,
+    ] = False
+    background_data = full_window[background_mask]
+    if background_data.size == 0:
+        mu_b, std_b = np.nan, np.nan
+    else:
+        mu_b = np.mean(background_data)
+        std_b = np.std(background_data)
     
     # 4. Metric Derivation
     cnr = abs(mu_t - mu_b) / (std_b + 1e-6)
@@ -275,10 +360,22 @@ def visualize_features_3d_isotropic(feature_volume, spacing, threshold=0.3, max_
     ax.set_ylabel('Y (mm)')
     ax.set_zlabel('Z (mm)')
     ax.set_title(f'3D Urethra ROI: X{x_bounds_mm}, Y{y_bounds_mm}, Z{z_bounds_mm}')
-    # Set proportional axes
-    ax.set_box_aspect((np.ptp(all_x_mm), np.ptp(all_y_mm), np.ptp(all_z_mm)))
-    plt.colorbar(scatter, ax=ax, label='Intensity', pad=0.1)
+    # Base the aspect ratio on the volume extent, which also works when the
+    # selected threshold produces an empty point cloud.
+    physical_extent = np.maximum(np.asarray(iso_volume.shape)[::-1] * target_spacing, 1e-6)
+    ax.set_box_aspect(physical_extent)
+    if all_vals.size:
+        plt.colorbar(scatter, ax=ax, label='Intensity', pad=0.1)
+    else:
+        ax.text2D(
+            0.5,
+            0.5,
+            f"No candidate voxels above threshold {threshold:g}",
+            transform=ax.transAxes,
+            ha="center",
+        )
     plt.show()
+    return fig
 
 def normalize_volume(volume):
     v_min, v_max = np.min(volume), np.max(volume)

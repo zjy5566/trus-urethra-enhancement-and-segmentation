@@ -1,14 +1,15 @@
 # Provenance and exclusions
 
-The Python source and `instructions.txt` originated in the user's specified
-submitted-project folder. No course prompt, full report, raw medical volume,
-submission archive, cache, or AppleDouble file is included.
+The original Python source and `instructions.txt` originated in the user's
+specified submitted-project folder. No course prompt, full report, raw medical
+volume, submission archive, cache, or AppleDouble file is included.
 
-The current `main.py` contains one post-submission portability change: the GIPL
-input is resolved relative to the script on Windows, macOS, and Linux, and a
-missing input now raises `FileNotFoundError` instead of exiting silently. This
-change does not alter the image-processing algorithm, parameters, or analysis.
-The original and current source hashes are recorded separately in
+The maintained repository adds a portable input CLI, a deterministic synthetic
+demo, data-free tests, input validation, robust handling of empty point clouds,
+and corrections to ROI-background sampling and statistical interpretation.
+These maintenance changes do not alter the core smoothing, Hessian,
+eigenvalue-response, scale-normalization, or multi-scale-fusion formula. The
+original and current source hashes are recorded separately in
 `ORIGINAL_SOURCE_CHECKSUMS.sha256` and `SOURCE_CHECKSUMS.sha256`.
 
 `assets/coursework-report-results.png` is the author's Figure 1 from the
@@ -29,10 +30,21 @@ The two MPR screenshots were proportionally resized for README delivery. The
 screenshots contain no visible name, student identifier, patient identifier, or
 case identifier.
 
-These images are included only to document the software and its single-volume
-output. They are not a reusable medical dataset, and their inclusion does not
-grant rights to the underlying course-provided TRUS volume. The source volume's
-redistribution terms have not been independently verified.
+These images are intentionally published to document the software and its
+single-volume output. They are not a reusable medical dataset, and their
+inclusion does not place the underlying pixels under the MIT code license. The
+demonstration volume was verified byte-for-byte against `case001_trus.gipl`
+inside `cw/data/case001_trus.zip` in the public UCL MPHY0030 module repository
+at commit `4f4c4521cf84250c5e503f7d45f8cd1ac663b08a`:
+
+- https://github.com/YipengHu/MPHY0030/blob/4f4c4521cf84250c5e503f7d45f8cd1ac663b08a/cw/data/case001_trus.zip
+- extracted GIPL SHA-256:
+  `3974bcebc1f076b9c07b49ce9ecbeda3bd0e09fb4d6417603aeb83a92b7594df`
+
+The upstream repository does not currently declare a license. Public access is
+therefore not treated as permission to redistribute the raw volume, which is
+not included here. Reuse of medical-image pixels and derived screenshots
+remains subject to the applicable upstream terms.
 
 ## Authorship statement
 
@@ -61,10 +73,11 @@ authored Python source files:
 - `UrethraVisualizer.py`
 - `main.py`
 - `utils.py`
+- `tests/test_processing.py`
 
 It does not apply to the original GIPL volume, medical-image pixels, screenshots
 or the report montage in `assets/`, coursework or assessment materials,
 third-party dependencies, or any other externally owned material. The images
-in `assets/` are provided for project documentation only and are not licensed
-for reuse or redistribution. Their inclusion does not grant rights to the
-underlying course-provided TRUS volume.
+in `assets/` are provided for project documentation; their reuse and
+redistribution are governed by the applicable source-data terms rather than
+the repository's MIT code license.
