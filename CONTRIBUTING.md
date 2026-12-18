@@ -1,5 +1,7 @@
 # Contributing
 
+English | [简体中文](CONTRIBUTING.zh-CN.md)
+
 Bug reports, documentation corrections, and focused improvements are welcome.
 
 ## Development setup

@@ -1,5 +1,7 @@
 # TRUS Urethra Enhancement and Segmentation
 
+English | [简体中文](README.zh-CN.md)
+
 [![CI](https://github.com/zjy5566/trus-urethra-enhancement-and-segmentation/actions/workflows/ci.yml/badge.svg)](https://github.com/zjy5566/trus-urethra-enhancement-and-segmentation/actions/workflows/ci.yml)
 [![License: MIT (code)](https://img.shields.io/badge/code%20license-MIT-blue.svg)](LICENSE)
 

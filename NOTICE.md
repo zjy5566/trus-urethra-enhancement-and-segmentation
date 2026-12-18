@@ -1,5 +1,7 @@
 # Provenance and exclusions
 
+English | [简体中文](NOTICE.zh-CN.md)
+
 The original Python source and `instructions.txt` originated in the user's
 specified submitted-project folder. No course prompt, full report, raw medical
 volume, submission archive, cache, or AppleDouble file is included.
